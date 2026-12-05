@@ -1,0 +1,17 @@
+# 从 Vue 源码构建 SupportFlow，与 Python 后端共用网络。
+services:
+  frontend:
+    build:
+      context: ../SupportFlowFrontend
+    ports:
+      - "127.0.0.1:5174:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+  nginx:
+    volumes:
+      - ./config/nginx/web-gateway.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      frontend:
+        condition: service_started

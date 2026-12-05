@@ -1,0 +1,13 @@
+# 从现有 dist 提供 SupportFlow 页面；Python 和存储复用基础 Compose 配置。
+services:
+  frontend:
+    image: nginx:alpine
+    volumes:
+      - ../SupportFlowFrontend/dist:/usr/share/nginx/html:ro
+      - ../SupportFlowFrontend/docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:5174:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped

@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+
+node_modules/
+dist/
+.build-cache/
+.venv/
+__pycache__/
+.pytest_cache/
+.idea/
+
+SupportFlow/logs/
+SupportFlow/data/chroma/
+SupportFlow/data/knowledge/
+SupportFlow/data/tickets/
+SupportFlow/data/eval/
