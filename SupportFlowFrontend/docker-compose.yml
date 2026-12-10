@@ -2,7 +2,7 @@
 name: supportflow
 include:
   - path:
-      - ../SupportFlow/docker-compose.yml
-      - ../SupportFlow/docker-compose.python-web.yml
-    project_directory: ../SupportFlow
-    env_file: ../SupportFlow/.env
+      - ../docker-compose.yml
+      - ../docker-compose.python-web.yml
+    project_directory: ..
+    env_file: ../.env

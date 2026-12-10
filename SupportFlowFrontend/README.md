@@ -4,7 +4,7 @@ Vue 前端通过同源路径 `/api/python` 访问 Python 客服服务。对话�
 
 ## 本机部署
 
-保留同级的 `./SupportFlow` Python 项目及其 `.env`。在本目录执行以下命令，使用随项目提供的 `dist` 启动前端、Python API、Redis 和 ChromaDB。
+在仓库根目录配置 `.env`。在本目录执行以下命令，使用随项目提供的 `dist` 启动前端、Python API、Redis 和 ChromaDB。
 
 ```powershell
 docker compose up -d --wait frontend
@@ -13,7 +13,7 @@ docker compose up -d --wait frontend
 打开 [SupportFlow 工作台](http://127.0.0.1:5174/) 或 [Python API 文档](http://127.0.0.1:8000/docs)。连接设置可修改 API 地址、用户 ID 和会话 ID。启用后端鉴权时填写服务签发的 Bearer Token，该值仅保留在当前页面内存中。
 
 ```powershell
-docker compose stop frontend echomind redis chromadb
+docker compose stop
 ```
 
 ## 本地开发和构建
@@ -32,4 +32,4 @@ npm run dev
 npm run build
 ```
 
-构建输出位于 `dist/`。使用预构建部署时，刷新浏览器即可加载更新。若需要用 Docker 从源代码构建，在 Python 后端目录执行 `docker compose -f docker-compose.yml -f docker-compose.web.yml up -d --build frontend`。
+构建输出位于 `dist/`。使用预构建部署时，刷新浏览器即可加载更新。若需要用 Docker 从源代码构建，在仓库根目录执行 `docker compose -f docker-compose.yml -f docker-compose.web.yml up -d --build frontend`。

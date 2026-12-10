@@ -55,6 +55,7 @@
           <small v-if="task.error_code">原因 {{ task.error_code }}</small>
         </li>
       </ol>
+      <p v-if="lastResponse?.orderReturn" class="routing-note">退货回执 · {{ lastResponse.orderReturn.draft_id }} · {{ ticketStates[lastResponse.orderReturn.status] || lastResponse.orderReturn.status }}</p>
       <p v-if="lastResponse?.ticket" class="routing-note">工单回执 · {{ lastResponse.ticket.ticket_no || lastResponse.ticket.draft_id }} · {{ ticketStates[lastResponse.ticket.status] || lastResponse.ticket.status }}</p>
       <p v-if="lastResponse?.status === 'failed'" class="routing-note">{{ lastResponse.errorCode }} · {{ lastResponse.retryable ? '可以重试这条消息' : '请先核验办理结果' }}</p>
       <div class="request-metrics">
@@ -132,9 +133,10 @@ const activeAlerts = computed(() => props.monitorData.active_alerts || [])
 const agentCount = computed(() => Object.keys(props.monitorData.agent_stats || {}).length)
 const totalRequests = computed(() => Object.values(props.monitorData.agent_stats || {}).reduce((sum, item) => sum + Number(item.total || 0), 0))
 const states = { success: '已完成', partial: '部分完成', failed: '失败', blocked: '前置条件未满足', clarify: '待澄清' }
-const ticketStates = { draft: '等待确认', pending_review: '待核查', cancelled: '已取消' }
+const ticketStates = { 'return requested': '已申请退货', draft: '等待确认', pending_review: '待核查', cancelled: '已取消' }
 function statusLabel(status) { return states[status] || status || '已返回' }
 function planningLabel(response) {
+  if (response.routingReason === 'return_command') return '订单退货指令'
   if (!response.tasks.length) return response.routingReason === 'ticket_command' ? '工单指令' : '无子任务记录'
   const sources = { llm: '模型规划', llm_assisted: '辅助识别', fallback: '降级识别', critical: '紧急升级', provided: '指定意图' }
   return `${sources[response.planningSource] || response.planningSource || '任务计划'} · ${response.tasks.length} 项`

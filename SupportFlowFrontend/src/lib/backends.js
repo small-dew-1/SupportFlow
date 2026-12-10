@@ -54,8 +54,8 @@ export async function runEvaluation(settings, body = null, options = {}) {
   }
 }
 
-export function requestSearch(settings, query, topK = 5) {
-  return request(settings, `/search?${new URLSearchParams({ query, top_k: String(topK) })}`, { method: 'POST' })
+export function requestSearch(settings, query, topK = 5, scope = 'retail') {
+  return request(settings, `/search?${new URLSearchParams({ query, top_k: String(topK), scope })}`, { method: 'POST' })
 }
 
 export function clearChatAttempts() { attempts.clear() }
@@ -85,7 +85,7 @@ export async function requestChat(settings, message) {
     status: raw.status, retryable: raw.retryable, errorCode: raw.error_code,
     intent: raw.intent, agentType: raw.agent_type, primaryAgent: raw.primary_agent,
     routingReason: raw.routing_reason, routingConfidence: raw.routing_confidence,
-    planningSource: raw.planning_source, tasks: raw.task_results || [], ticket: raw.ticket,
+    planningSource: raw.planning_source, tasks: raw.task_results || [], performance: raw.performance, retailOperation: raw.retail_operation, ticket: raw.ticket, orderReturn: raw.order_return,
     latencyMs: raw.latency_ms, knowledgeUsed: raw.knowledge_used, escalated: raw.escalated,
     toolsUsed: raw.tools_used || []
   }
@@ -113,7 +113,7 @@ async function request(settings, path, options = {}) {
   const headers = new Headers(options.headers)
   if (settings.pythonToken) headers.set('Authorization', `Bearer ${settings.pythonToken}`)
   const response = await fetch(settings.endpoint.replace(/\/+$/, '') + path, {
-    ...options, headers, signal: AbortSignal.timeout(path === '/chat' ? 55000 : 20000)
+    ...options, headers, signal: AbortSignal.timeout(path === '/chat' ? 190000 : 20000)
   })
   const text = await response.text()
   let data
@@ -126,4 +126,13 @@ async function request(settings, path, options = {}) {
     throw error
   }
   return data
+}
+
+
+export function submitBenchmark(settings, body) {
+  return request(settings, '/eval/bench', { method: 'POST',
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+}
+export function benchmarkStatus(settings, id) {
+  return request(settings, '/eval/bench/' + encodeURIComponent(id))
 }

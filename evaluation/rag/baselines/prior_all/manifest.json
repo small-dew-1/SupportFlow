@@ -1,0 +1,28 @@
+{
+  "dataset": "retail_v1",
+  "split": "all",
+  "selected_hash": "7fc32cb5818c172ef8e947dd014fa4878486f16cff3bbe63019fc1859fcdc0e8",
+  "dataset_hash": "7fc32cb5818c172ef8e947dd014fa4878486f16cff3bbe63019fc1859fcdc0e8",
+  "corpus_hash": "c54c950d759954b1304f03dbc740b06b8a36585060ab1f3c71450cc8646e72ac",
+  "documents": 29,
+  "policy_commit": "fc0055dc4e0a316c3f83133267fbd6faaa770992",
+  "methods": [
+    "bm25",
+    "dense",
+    "hybrid",
+    "hybrid_rerank"
+  ],
+  "embedding": "Chroma default all-MiniLM-L6-v2",
+  "chromadb": "0.5.23",
+  "rerank_model": "deepseek-v4-pro",
+  "cache": false,
+  "branch_k": 20,
+  "candidate_k": 10,
+  "final_k": 5,
+  "concurrency": 3,
+  "rrf_constant": 60,
+  "derived_from": [
+    "dev_v1",
+    "retail_v1_test"
+  ]
+}

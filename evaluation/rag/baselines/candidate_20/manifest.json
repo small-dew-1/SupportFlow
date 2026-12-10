@@ -1,0 +1,33 @@
+{
+  "dataset": "retail_v1",
+  "split": "all",
+  "selected_hash": "7fc32cb5818c172ef8e947dd014fa4878486f16cff3bbe63019fc1859fcdc0e8",
+  "dataset_hash": "7fc32cb5818c172ef8e947dd014fa4878486f16cff3bbe63019fc1859fcdc0e8",
+  "corpus_hash": "c54c950d759954b1304f03dbc740b06b8a36585060ab1f3c71450cc8646e72ac",
+  "documents": 29,
+  "policy_commit": "fc0055dc4e0a316c3f83133267fbd6faaa770992",
+  "code_sha256": {
+    "tooling/knowledge_base.py": "78aaedafc5f19a4ceaffc65632fe48e60fa818b8bfbf64ba7810639370c05edb",
+    "tooling/retail_policy.py": "78d83d5a708d3d34792bb8c1886c3c9d3aaced07a5409ac5972796d60048078b",
+    "tooling/lexical_index.py": "1934f293e215c3a2c28a2cabf54767476a74adc7fdf0dbd6c00f55b8094254ec",
+    "tooling/tool_manager.py": "40dd3194a2586f5041cad337883cfbb9ba8758fe417185a43b8e647e59656a2d",
+    "core/llm_utils.py": "188119031ef04e20752192cf075bfdfde6f6851fe3586970129c4924d4d0303d",
+    "evaluation/rag/__main__.py": "7c59eeb85013e0d0e3bf2db33ec2bdbefd5d637c49a2fa0244a7fe7f2da4c256",
+    "evaluation/rag/metrics.py": "740b60dc6ba3f3481dc567d2f984667d0c412f6978c4ea838939f2727b4f5337"
+  },
+  "methods": [
+    "bm25",
+    "dense",
+    "hybrid",
+    "hybrid_rerank"
+  ],
+  "embedding": "Chroma default all-MiniLM-L6-v2",
+  "chromadb": "0.5.23",
+  "rerank_model": "deepseek-v4-pro",
+  "cache": false,
+  "branch_k": 20,
+  "candidate_k": 20,
+  "final_k": 5,
+  "concurrency": 3,
+  "rrf_constant": 60
+}

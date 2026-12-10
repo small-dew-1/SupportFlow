@@ -36,6 +36,14 @@ test('Python 子任务、部分完成状态和工单回执传到展示层', asyn
   assert.deepEqual(result.tasks, tasks)
 })
 
+test('退货回执独立于人工申诉工单', async t => {
+  const orderReturn = { draft_id: 'R-test', status: 'return requested' }
+  setup(t, [{ body: { ...base, ticket: null, order_return: orderReturn } }])
+  const result = await requestChat(settings, '确认退货')
+  assert.equal(result.ticket, null)
+  assert.deepEqual(result.orderReturn, orderReturn)
+})
+
 test('网络超时和结构化 503 后复用请求号，成功后的新请求使用新编号', async t => {
   const calls = setup(t, [new TypeError('network'), { http: 503, body: { ...base, status: 'failed',
     error_code: 'task_failed', retryable: true, response: '请重试' } }, { body: base }, { body: base }])

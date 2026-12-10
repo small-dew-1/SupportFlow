@@ -99,10 +99,19 @@
                       <small v-else-if="item.role === 'assistant'">Python Agent</small>
                     </div>
                     <p>{{ item.content }}</p>
+                  <small v-if="item.clause_id?.startsWith('faq.')">{{ item.clause_id }} · SupportFlow FAQ</small>
+                  <a v-else-if="item.clause_id" :href="item.source_ref" target="_blank" rel="noopener noreferrer">{{ item.clause_id }} · 官方原文</a>
                     <span v-if="item.meta && !item.error" class="agent-tag">
                       <AppIcon name="route" />
                       {{ item.meta }}
                     </span>
+                    <div v-if="item.operation" class="retail-receipt">
+                      <strong>{{ item.operation.action_status === 'executed' ? '办理回执' : '待确认明细' }}</strong>
+                      <span>{{ item.operation.order_id || item.operation.order?.order_id }} · {{ item.operation.op_id }}</span>
+                      <button v-if="item.operation.action_status === 'pending_confirmation' && item === messages[messages.length-1]"
+                        :disabled="busy" @click="usePrompt('确认')">填写确认回复</button>
+                    </div>
+                    <TurnUsage v-if="item.performance" :performance="item.performance" />
                     <details v-if="item.trace?.toolCalls?.length || item.trace?.toolsUsed?.length" class="message-trace">
                       <summary>
                         <AppIcon name="chevron" />
@@ -176,7 +185,7 @@
                   <AppIcon :name="prompt.label === '退款申请' ? 'route' : prompt.label === '技术排查' ? 'sliders' : 'document'" />
                   <span>
                     <strong>{{ prompt.label }}</strong>
-                    <small>{{ prompt.label === '退款申请' ? '了解订单与售后流程' : prompt.label === '技术排查' ? '排查登录与使用问题' : '解答开票相关问题' }}</small>
+                    <small>{{ prompt.hint || (prompt.label === '技术排查' ? '排查登录与使用问题' : '解答开票相关问题') }}</small>
                   </span>
                   <AppIcon class="prompt-arrow" name="northeast" />
                 </button>
@@ -202,7 +211,7 @@
           </div>
           <div class="count-display">
             <strong>{{ knowledgeCount }}</strong>
-            <span>知识片段</span>
+            <span>精选知识条目</span>
           </div>
         </div>
         <div class="knowledge-layout">
@@ -215,6 +224,10 @@
               <AppIcon name="search" />
             </div>
             <form class="search-line" @submit.prevent="performAction('search', searchKnowledge)">
+              <select v-model="searchScope" aria-label="检索范围" :disabled="busy" @change="searchResults = []; searched = false">
+                <option value="retail">零售政策与客服 FAQ</option>
+                <option value="technical">技术资料</option>
+              </select>
               <input v-model="searchQuery" aria-label="检索问题" placeholder="例如：退款多久到账" />
               <button :disabled="busy || !searchQuery.trim()">
                 <AppIcon name="search" />
@@ -230,6 +243,8 @@
                     <small>向量相关度 {{ item.score ?? '—' }} · RRF {{ item.rrf_score?.toFixed(5) ?? '—' }}</small>
                   </div>
                   <p>{{ item.content }}</p>
+                  <small v-if="item.clause_id?.startsWith('faq.')">{{ item.clause_id }} · SupportFlow FAQ</small>
+                  <a v-else-if="item.clause_id" :href="item.source_ref" target="_blank" rel="noopener noreferrer">{{ item.clause_id }} · 官方原文</a>
                 </div>
               </article>
             </div>
@@ -243,14 +258,14 @@
             <div class="card-heading">
               <div>
                 <span class="kicker">INGESTION</span>
-                <h2>添加知识</h2>
+                <h2>添加技术资料</h2>
               </div>
               <AppIcon name="document" />
             </div>
             <form @submit.prevent="performAction('import', submitKnowledge)">
               <label>
                 <span>文档标题</span>
-                <input v-model="docTitle" required placeholder="例如：退款补充政策" />
+                <input v-model="docTitle" required placeholder="例如：登录排障步骤" />
               </label>
               <label>
                 <span>知识内容</span>
@@ -298,14 +313,24 @@
           <div class="heading-copy">
             <span class="kicker">EVALUATION LAB</span>
             <h1>评测中心</h1>
-            <p>检查意图识别、回复质量与回归结果。</p>
+            <p>选择题集，验证检索证据、零售事务、客服对话或任务规划。</p>
           </div>
+
+        </div>
+        <nav class="bench-tabs" aria-label="评测类型">
+          <button v-for="tab in benchTabs" :key="tab.id" :aria-pressed="evalMode === tab.id" @click="evalMode = tab.id">{{ tab.name }}</button>
+        </nav>
+        <section v-if="evalMode === 'support'" class="benchmark-panel">
+          <div class="bench-controls"><strong>综合测试 · 50 组</strong>
           <button @click="performAction('evaluation', runEvaluation)" :disabled="busy">
             <AppIcon :name="busy && pendingAction === 'evaluation' ? 'refresh' : 'play'" :class="{ spinning: busy && pendingAction === 'evaluation' }" />
-            {{ busy && pendingAction === 'evaluation' ? '评测运行中' : '运行评测' }}
+            {{ busy && pendingAction === 'evaluation' ? '评测运行中' : '运行综合测试' }}
           </button>
-        </div>
-        <div v-if="evalData" class="evaluation-content">
+          </div>
+          <p class="muted">11 条意图样例与 39 组客服对话，覆盖技术、账单、订单和人工协助。多轮对话逐轮评分，模型裁判评估回复质量；可与同题集历史基线比较。</p>
+        </section>
+        <BenchmarkPanel v-if="evalMode !== 'support'" :key="evalMode + settings.endpoint + settings.userId" :kind="evalMode" :settings="settings" />
+        <div v-else-if="evalData" class="evaluation-content">
           <div class="evaluation-summary">
             <div class="score-hero">
               <span>PASS RATE · 通过率</span>
@@ -469,6 +494,8 @@ import {
   uploadKnowledge
 } from './lib/backends'
 
+import BenchmarkPanel from './components/BenchmarkPanel.vue'
+import TurnUsage from './components/TurnUsage.vue'
 import AppIcon from './components/AppIcon.vue'
 import RequestInspector from './components/RequestInspector.vue'
 
@@ -484,6 +511,7 @@ const healthOk = ref(false)
 const healthLabel = ref('未检查')
 const statusText = ref('')
 const knowledgeCount = ref('-')
+const searchScope = ref('retail')
 const searchQuery = ref('退款多久能到账')
 const searchResults = ref([])
 const docTitle = ref('')
@@ -501,7 +529,8 @@ const views = [
   { id: 'evaluation', label: '评测', icon: 'chart' }
 ]
 const prompts = [
-  { label: '退款申请', text: '我想申请退款，订单号是 #12345' },
+  { label: '查询订单', text: '我的邮箱是 ava.moore6020@example.com，请查询订单 #W4817420 的商品和状态。', hint: '使用演示账户查询' },
+  { label: '修改收货地址', text: '我的邮箱是 sofia.rossi2645@example.com，我想修改待处理订单 #W5918442 的收货地址。', hint: '查看明细后确认办理' },
   { label: '技术排查', text: '登录时提示错误，应该怎么排查？' },
   { label: '发票咨询', text: '发票多久可以开具？' }
 ]
@@ -510,6 +539,8 @@ const monitorData = ref({ agent_stats: {}, tool_stats: {}, active_alerts: [], su
 const skillsData = ref({ count: 0, skills: [], errors: [] })
 const lastResponse = ref(null)
 const lastTrace = ref(null)
+const evalMode = ref('rag')
+const benchTabs = [{ id: 'rag', name: 'RAG 检索' }, { id: 'retail', name: 'Retail 事务' }, { id: 'support', name: '综合测试' }, { id: 'intent', name: '意图识别' }]
 const evalData = ref(null)
 const toast = ref('')
 let toastTimer
@@ -681,7 +712,7 @@ async function sendMessage() {
     lastResponse.value = response
     lastTrace.value = trace || { trace: { toolsUsed: response.toolsUsed, toolCalls: [] } }
     const meta = [response.intent, response.primaryAgent || response.agentType, response.knowledgeUsed ? 'RAG' : '', response.escalated ? '建议人工核验' : '', response.status === 'partial' ? '部分完成' : ''].filter(Boolean).join(' · ')
-    messages.value.push({ id: createMessageId(), role: 'assistant', content: response.response, meta, error: response.status === 'failed', trace: lastTrace.value?.trace || null })
+    messages.value.push({ id: createMessageId(), role: 'assistant', content: response.response, performance: response.performance, operation: response.retailOperation, meta, error: response.status === 'failed', trace: lastTrace.value?.trace || null })
     await loadMonitor()
   } catch (error) {
     if (!request.isCurrent()) return
@@ -712,7 +743,7 @@ async function searchKnowledge() {
   const request = requestState.begin('action')
   busy.value = true
   try {
-    const data = await requestSearch(request.settings, searchQuery.value, 5)
+    const data = await requestSearch(request.settings, searchQuery.value, 5, searchScope.value)
     if (!request.isCurrent()) return
     searchResults.value = data.results || []
     searched.value = true

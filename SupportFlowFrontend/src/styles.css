@@ -468,3 +468,20 @@ summary::-webkit-details-marker { display: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *:before, *:after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+.bench-tabs,.bench-controls,.bench-status,.retail-receipt {display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.bench-tabs {margin:16px 0}
+.bench-tabs button[aria-pressed=true] {background:#173f38;color:white}
+.bench-tabs button,.bench-controls button,.retail-receipt button {border:1px solid #b9ccc5;border-radius:8px;padding:8px 14px;cursor:pointer}
+.benchmark-panel {border:1px solid #d1ded8;background:white;border-radius:14px;padding:clamp(14px,3vw,30px)}
+.bench-controls {align-items:end}
+.bench-controls label,.turn-usage label {display:grid;gap:5px}
+.bench-controls input,.bench-controls select,.turn-usage input {padding:8px;border:1px solid #bccdc6;border-radius:6px;background:white;color:#183d33}
+.bench-controls button {background:#205646;color:white}
+.bench-metrics,.usage-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin:18px 0}
+.bench-metrics strong,.usage-grid small {display:block}
+.bench-metrics strong {font-size:1.45rem}
+.turn-usage,.retail-receipt {margin:8px 0;padding:8px 10px;border-left:2px solid #759f90;color:#34594b;font-size:.84rem}
+.turn-usage summary {cursor:pointer}
+.turn-usage fieldset {display:flex;flex-wrap:wrap;gap:7px;border:0}
+.turn-usage input {width:6rem}

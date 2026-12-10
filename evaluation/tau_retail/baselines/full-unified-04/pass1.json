@@ -1,0 +1,1053 @@
+{
+  "model": "deepseek-v4-pro",
+  "revision": "fc0055dc4e0a316c3f83133267fbd6faaa770992",
+  "code_sha256": "1a27a7adc9546c8367732b29251d7f1c3be5901c31c9fbe4562413e9049f9122",
+  "metrics": {
+    "train": {
+      "total": 74,
+      "valid": 74,
+      "passed": 63,
+      "pass_1": 0.8513513513513513
+    },
+    "test": {
+      "total": 40,
+      "valid": 40,
+      "passed": 34,
+      "pass_1": 0.85
+    },
+    "all": {
+      "total": 114,
+      "valid": 114,
+      "passed": 97,
+      "pass_1": 0.8508771929824561
+    }
+  },
+  "tasks": [
+    {
+      "task_id": "0",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "1",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "2",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "3",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "4",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "6",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "7",
+      "split": "train",
+      "valid": true,
+      "passed": false,
+      "db_reward": 0.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "8",
+      "split": "train",
+      "valid": true,
+      "passed": false,
+      "db_reward": 0.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "10",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "11",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "13",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "14",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "15",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "16",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "19",
+      "split": "train",
+      "valid": true,
+      "passed": false,
+      "db_reward": 0.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "20",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "21",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "22",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "23",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "24",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "25",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "28",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "29",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "30",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "31",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "34",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "35",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "37",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "41",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "43",
+      "split": "train",
+      "valid": true,
+      "passed": false,
+      "db_reward": 0.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "44",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "46",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "47",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "48",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "50",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "52",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "54",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "57",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "58",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "59",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "63",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "66",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "67",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "69",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "72",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "73",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "75",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "76",
+      "split": "train",
+      "valid": true,
+      "passed": false,
+      "db_reward": 0.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "78",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "80",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "81",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "82",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "83",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "84",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "85",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "87",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "88",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "89",
+      "split": "train",
+      "valid": true,
+      "passed": false,
+      "db_reward": 0.0,
+      "nl_reward": 0.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "91",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "92",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "93",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "95",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "96",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "98",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "99",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "103",
+      "split": "train",
+      "valid": true,
+      "passed": false,
+      "db_reward": 0.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "104",
+      "split": "train",
+      "valid": true,
+      "passed": false,
+      "db_reward": 0.0,
+      "nl_reward": 0.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "105",
+      "split": "train",
+      "valid": true,
+      "passed": false,
+      "db_reward": 1.0,
+      "nl_reward": 0.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "106",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "107",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "109",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "110",
+      "split": "train",
+      "valid": true,
+      "passed": false,
+      "db_reward": 0.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "112",
+      "split": "train",
+      "valid": true,
+      "passed": false,
+      "db_reward": 0.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "113",
+      "split": "train",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "5",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "9",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "12",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "17",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "18",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "26",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "27",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "32",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "33",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "36",
+      "split": "test",
+      "valid": true,
+      "passed": false,
+      "db_reward": 1.0,
+      "nl_reward": 0.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "38",
+      "split": "test",
+      "valid": true,
+      "passed": false,
+      "db_reward": 0.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "39",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "40",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "42",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "45",
+      "split": "test",
+      "valid": true,
+      "passed": false,
+      "db_reward": 0.0,
+      "nl_reward": 0.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "49",
+      "split": "test",
+      "valid": true,
+      "passed": false,
+      "db_reward": 0.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "51",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "53",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "55",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "56",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "60",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "61",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "62",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "64",
+      "split": "test",
+      "valid": true,
+      "passed": false,
+      "db_reward": 0.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "65",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "68",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "70",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "71",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "74",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "77",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "79",
+      "split": "test",
+      "valid": true,
+      "passed": false,
+      "db_reward": 0.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "86",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "90",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "94",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "97",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "100",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "101",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "102",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "108",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    },
+    {
+      "task_id": "111",
+      "split": "test",
+      "valid": true,
+      "passed": true,
+      "db_reward": 1.0,
+      "nl_reward": 1.0,
+      "termination": "user_stop"
+    }
+  ]
+}
