@@ -69,34 +69,41 @@ ANTHROPIC_MODEL=你的模型ID
 # ANTHROPIC_BASE_URL=服务商的兼容接口基础地址
 ```
 
-### 2. 从源码构建并启动
+### 2. 启动工作台和 Langfuse
 
-在仓库根目录执行。首次构建需要联网下载基础镜像、依赖和知识库向量模型。
-
-```powershell
-docker compose -f docker-compose.yml -f docker-compose.web.yml up -d --build --wait frontend
-```
-
-这条命令构建前后端源码，并启动前端、Python 后端、Redis 和 Chroma。打开 [客服工作台](http://127.0.0.1:5174/) 即可发送消息，也可访问 [Swagger API 文档](http://127.0.0.1:8000/docs) 或 [健康检查接口](http://127.0.0.1:8000/health)。
-
-### 3. 查看状态与停止服务
-
-在同一目录执行以下命令。
+在仓库根目录运行以下命令。使用支持 `include` 的 Docker Compose（2.20.3 或更新版本）。首次构建需要联网。已有 `.env.langfuse` 时保留原文件，旧版 `supportflow-observe` 容器请先停止，避免同时读写同一组卷。
 
 ```powershell
-docker compose -f docker-compose.yml -f docker-compose.web.yml ps
-docker compose -f docker-compose.yml -f docker-compose.web.yml logs --tail=100 backend
-docker compose -f docker-compose.yml -f docker-compose.web.yml stop
+if (!(Test-Path .env.langfuse)) { python scripts/init_langfuse.py }
+docker compose config --quiet
+docker compose up -d --build --wait
 ```
 
-数据保存在 `supportflow` 项目的 Docker 命名卷中，停止服务后可以复用。再次执行启动命令即可继续使用。
+打开 [客服工作台](http://localhost:5174)、[Swagger](http://localhost:8000/docs) 和 [Langfuse](http://localhost:3300)。用 `.env.langfuse` 中的 `LF_EMAIL` 和 `LF_PASSWORD` 登录。默认从源码构建，` /chat` 请求的运行轨迹通过 OTLP 发送到本机 Langfuse。历史评测回填见 [评测说明](evaluation/trace_eval/LANGFUSE.md)。
 
-## 已有本地前端构建产物
-
-如果本机已有 `SupportFlowFrontend/dist/index.html`，也可以从**仓库根目录**执行以下命令，使用 Nginx 直接托管现有页面。这是项目提供的另一种启动方式。修改 Vue 源码后需重新生成 `dist`，或使用上面的源码构建命令。
+### 3. 查看状态、停止与重新启动
 
 ```powershell
-Set-Location .\SupportFlowFrontend
-docker compose up -d --build --wait frontend
+docker compose ps
+docker compose logs --tail=100 backend web
+docker compose stop
+docker compose up -d --wait
 ```
 
+### 独立启动
+
+以下两组命令分别用于启动和停止单个模块。从联合模式切换前先执行 `docker compose stop`。三个入口共用 `supportflow` 项目，单独启动不会停止其他模块。请勿使用 `--remove-orphans` 或 `down -v`，以免移除其他模块或数据卷。
+
+```powershell
+# Backend
+docker compose -f docker-compose.backend.yml up -d --build --wait
+docker compose -f docker-compose.backend.yml stop
+
+# Langfuse
+docker compose --env-file .env.langfuse -f docker-compose.langfuse.yml up -d --wait
+docker compose --env-file .env.langfuse -f docker-compose.langfuse.yml stop
+```
+
+后端默认包含 Redis 和 ChromaDB。可选 Prometheus 和 Nginx 分别使用 `--profile monitoring` 和 `--profile gateway`。若要使用本机已有的 `SupportFlowFrontend/dist/index.html`，在 PowerShell 设置 `$env:FRONTEND_SOURCE='dist'`，再运行联合构建命令。更新 dist 后需要重新构建镜像。使用 `Remove-Item Env:FRONTEND_SOURCE` 恢复默认源码构建。
+
+Python 3.12 本机环境使用 `python -m pip install -r requirements.txt`。生产镜像只安装运行依赖，开发镜像包含测试和 DeepEval。τ² 官方 worker 保持独立环境。

@@ -69,31 +69,41 @@ ANTHROPIC_MODEL=your-model-id
 # ANTHROPIC_BASE_URL=your-provider-base-url
 ```
 
-### 2. Build from source and start the services
+### 2. Start the workbench and Langfuse
 
-The first build requires internet access to download the base images, dependencies, and the embedding model used by the knowledge base.
-
-```powershell
-docker compose -f docker-compose.yml -f docker-compose.web.yml up -d --build --wait frontend
-```
-
-This builds the frontend and backend from source and starts the frontend, Python API, Redis, and ChromaDB. Open the workspace to send your first message. [Support workspace](http://127.0.0.1:5174/) · [Swagger API docs](http://127.0.0.1:8000/docs) · [Health check](http://127.0.0.1:8000/health)
-
-### 3. Check status, inspect logs, and stop
+Run from the repository root with Docker Compose 2.20.3 or newer. The first build requires internet access. Keep existing `.env.langfuse` credentials. Stop legacy `supportflow-observe` containers first to avoid concurrent access to shared volumes.
 
 ```powershell
-docker compose -f docker-compose.yml -f docker-compose.web.yml ps
-docker compose -f docker-compose.yml -f docker-compose.web.yml logs --tail=100 backend
-docker compose -f docker-compose.yml -f docker-compose.web.yml stop
+if (!(Test-Path .env.langfuse)) { python scripts/init_langfuse.py }
+docker compose config --quiet
+docker compose up -d --build --wait
 ```
 
-The `supportflow` project's named Docker volumes retain your data after the services stop. Run the startup command again to resume.
+Open the [workbench](http://localhost:5174), [Swagger](http://localhost:8000/docs), and [Langfuse](http://localhost:3300). Sign in using `LF_EMAIL` and `LF_PASSWORD` from `.env.langfuse`. The default build uses frontend source and exports `/chat` traces over OTLP. See [evaluation instructions](evaluation/trace_eval/LANGFUSE.md) for historical runs.
 
-## Serve an existing frontend build
-
-If `SupportFlowFrontend/dist/index.html` already exists, Nginx can serve it directly. Start from the repository root. After editing the Vue source, regenerate `dist` or use the source build above.
+### 3. Check, stop and restart
 
 ```powershell
-Set-Location .\SupportFlowFrontend
-docker compose up -d --build --wait frontend
+docker compose ps
+docker compose logs --tail=100 backend web
+docker compose stop
+docker compose up -d --wait
 ```
+
+### Standalone services
+
+Each pair of commands starts and stops one module. Run `docker compose stop` first when switching from the full stack. All three entry points share project `supportflow`. Avoid `--remove-orphans` and `down -v` to preserve other services and data.
+
+```powershell
+# Backend
+docker compose -f docker-compose.backend.yml up -d --build --wait
+docker compose -f docker-compose.backend.yml stop
+
+# Langfuse
+docker compose --env-file .env.langfuse -f docker-compose.langfuse.yml up -d --wait
+docker compose --env-file .env.langfuse -f docker-compose.langfuse.yml stop
+```
+
+The backend includes Redis and ChromaDB. Use profiles `monitoring` and `gateway` for Prometheus and Nginx. To package an existing `SupportFlowFrontend/dist/index.html`, set `$env:FRONTEND_SOURCE='dist'` in PowerShell before building. Rebuild after changes. Use `Remove-Item Env:FRONTEND_SOURCE` to restore source builds.
+
+For local Python 3.12 use `python -m pip install -r requirements.txt`. Production images install runtime packages only. The development image includes testing and DeepEval. The official τ² worker retains its isolated environment.

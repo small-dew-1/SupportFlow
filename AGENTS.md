@@ -8,8 +8,8 @@ EchoMind is a Python multi-agent customer support backend. `api/main.py` defines
 
 Run these commands from the repository root.
 
-- `docker compose up -d --build` builds and starts the API, Redis, ChromaDB, and supporting services. Check readiness with `docker compose ps` and open Swagger at `http://localhost:8000/docs`.
-- `python -m pip install -r requirements-dev.txt` installs application and test dependencies.
+- Keep existing .env and .env.langfuse files. Run `python scripts/init_langfuse.py` only if .env.langfuse is missing. Use `docker compose up -d --build --wait` for the workbench and Langfuse. Check readiness with `docker compose ps` and open Swagger at `http://localhost:8000/docs`.
+- `python -m pip install -r requirements.txt` installs application and test dependencies.
 - `python -m uvicorn api.main:app --host 127.0.0.1 --port 8000 --reload` runs the API locally with reload. Configure Redis and ChromaDB for host access before starting.
 
 ## Coding Style
@@ -18,7 +18,7 @@ Use four-space indentation, `snake_case` for functions and variables, and `Pasca
 
 ## Testing
 
-Run `python -m pytest -q`. Use `tests/test_*.py` and `test_*` function names. The suite uses pytest, pytest-asyncio, and fakeredis. Cover affected routing, tool failure, or conversation state behavior with focused tests. For real-service checks, run `docker compose exec -T echomind python tests/verify_chat_atomic.py` against a running local stack.
+Run `python -m pytest -q`. Use `tests/test_*.py` and `test_*` function names. The suite uses pytest, pytest-asyncio, and fakeredis. Cover affected routing, tool failure, or conversation state behavior with focused tests. For real-service checks, run `docker compose exec -T backend python tests/verify_chat_atomic.py` against a running local stack.
 
 ## Commits and Pull Requests
 

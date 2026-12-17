@@ -17,7 +17,8 @@ FROM base AS dependencies
 
 COPY requirements.txt .
 RUN pip install --upgrade pip && \
-    pip install -r requirements.txt
+    sed '/^# DEV_AND_EVAL/,$d' requirements.txt > /tmp/runtime.txt && \
+    pip install -r /tmp/runtime.txt
 
 # 预下载 ChromaDB 内置的 ONNX embedding 模型（~79MB），避免运行时下载超时
 RUN python - <<'PY'
@@ -69,6 +70,7 @@ CMD ["python", "-m", "uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "
 
 # ── 阶段 4：开发镜像 ──────────────────────────────────────────────────────────
 FROM dependencies AS development
+RUN pip install -r requirements.txt
 
 COPY . .
 

@@ -1,4 +1,0 @@
-# 可选，离线评分及本地 JSONL 不需要安装
-opentelemetry-sdk>=1.25,<2
-opentelemetry-exporter-otlp-proto-http>=1.25,<2
-deepeval>=3,<5

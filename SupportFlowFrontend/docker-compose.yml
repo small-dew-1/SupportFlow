@@ -1,8 +1,0 @@
-# 与后端目录的启动命令复用同一个 Compose 项目及持久化数据。
-name: supportflow
-include:
-  - path:
-      - ../docker-compose.yml
-      - ../docker-compose.python-web.yml
-    project_directory: ..
-    env_file: ../.env

@@ -20,10 +20,21 @@ prometheus-client==0.21.1
 httpx==0.28.1              # monitor/performance_monitor.py webhook 告警
 
 # ── 工具 ──────────────────────────────────────────────────────────────────────
-python-dotenv==1.0.1
+python-dotenv>=1.1.1,<2
 jsonschema>=4.20,<5        # 校验零售工具输入
 
 # 标准 Model Context Protocol SDK（客户端和服务端）
 mcp==1.26.0
 sse-starlette>=2.1,<3
 pydantic-settings==2.12.0
+
+# OpenTelemetry / Langfuse OTLP
+opentelemetry-sdk>=1.25,<2
+opentelemetry-exporter-otlp-proto-http>=1.25,<2
+
+# DEV_AND_EVAL
+# 本机全量安装包含评测和测试，线上镜像只读取以上部分。
+deepeval==4.3.7
+pytest>=8.4,<10
+pytest-asyncio>=0.25,<2
+fakeredis[lua]>=2.26,<3
