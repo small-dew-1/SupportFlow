@@ -1,6 +1,6 @@
 # τ² 多轮语义评测与 Langfuse
 
-在仓库根目录使用独立的 Python 3.12 环境安装 requirements-semantic.txt。当前组合为 DeepEval 4.3.7、Anthropic 0.40.0。项目 .env 的 ANTHROPIC_API_KEY 需要是 DeepSeek 官方密钥。只使用沙箱对话，语义评审会把用户及助手发言、政策、工具摘要交给官方 DeepSeek API。请勿将真实用户数据直接发给评审。
+在仓库根目录使用独立的 Python 3.12 环境安装 requirements.txt。当前组合为 DeepEval 4.3.7、Anthropic 0.40.0。项目 .env 的 ANTHROPIC_API_KEY 需要是 DeepSeek 官方密钥。只使用沙箱对话，语义评审会把用户及助手发言、政策、工具摘要交给官方 DeepSeek API。请勿将真实用户数据直接发给评审。
 
 ## 本机服务
 

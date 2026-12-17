@@ -22,7 +22,7 @@ def project(name, result):
         rows = [[v["item_id"], v["price"], v["available"], *(v["options"].get(k) for k in keys)]
                 for v in variants.values()]
         return {**result, "product": {**product, "columns": ["item_id", "price", "available", *keys],
-                                       "variants": rows}}
+                                       "available_count": sum(bool(v["available"]) for v in variants.values()), "variants": rows}}
     if name == "get_user_details" and result.get("owned_orders"):
         user = dict(result["user"])
         orders = result["owned_orders"]
@@ -36,7 +36,8 @@ def project(name, result):
             # 两个编号外形相同，订单行保留具名字段，避免模型按位置猜测。
             items = order["items"]
             index.append(dict(order_id=order["order_id"], status=order["status"],
-                              address_index=addresses.index(address), items=items))
+                              address_index=addresses.index(address), items=items,
+                              **{k: order[k] for k in ("tracking_ids", "original_payment_method_id") if k in order}))
         if set(user.get("orders", [])) == {o["order_id"] for o in orders}:
             user.pop("orders", None)
         return {**result, "user": user, "addresses_by_index": dict(enumerate(addresses)),

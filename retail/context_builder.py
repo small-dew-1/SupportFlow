@@ -8,11 +8,12 @@ def _key(name, args):
 
 
 class RetailContextBuilder:
-    def __init__(self, history, pending, budget=14000):
+    def __init__(self, history, pending, budget=None, goals=()):
         self.history = history
         self.pending = pending
         # 工具证据按字符设置软预算，避免依赖与实际模型不一致的分词器。
-        self.budget = budget
+        self.goals = goals
+        self.budget = budget if budget is not None else min(32000, max(14000, 10000 + 4500 * len(goals)))
         self.reads = {}
 
     def build(self):
@@ -23,6 +24,10 @@ class RetailContextBuilder:
             earlier = [m["content"] for m in messages[:-16] if m["role"] == "user"]
             messages = [{"role": "user", "content": "Earlier customer messages in order: " + model_json(earlier)},
                         {"role": "assistant", "content": "Understood."}] + messages[-16:]
+        # 较早的未结任务保留当时的客服方案，防止“上次第二种”失去指代。
+        anchors = {g["turn"] for g in self.goals}
+        plans = [r["content"] for r in self.history if r["kind"] == "visible" and r["role"] == "assistant"
+                 and r.get("turn") in anchors and not any(m["content"] == r["content"] for m in messages)]
         visible = {m["content"] for m in messages if m["role"] == "assistant"}
         # 草稿以数据库当前状态为准。用户约束、否定、曾经展示的方案保留原话。
         active = {p["op_id"]: {k: p[k] for k in ("kind", "status", "args")} for p in self.pending}
@@ -76,6 +81,8 @@ class RetailContextBuilder:
                 entry["args"] = args
             elif name.startswith("get_") and not any(k in raw for k in ("order", "product", "user")):
                 entry["args"] = args
+            if any(g["turn"] == row.get("turn") for g in self.goals):
+                pinned = True
             evidence.append((entry, pinned, key, raw))
         self.reads.clear()
         # 保护核验结果、待办、真实回执和最新订单。只淘汰可重新查询的整条记录。
@@ -90,6 +97,9 @@ class RetailContextBuilder:
                     self.reads[key] = raw
         facts = [evidence[i][0] for i in sorted(kept, reverse=True)]
         state = {"active_drafts": active, "observations": facts}
+        if self.goals:
+            state["open_hints"] = self.goals
+            state["prior_proposals"] = plans
         return messages, model_json(state)
 
     def tool_text(self, name, args, result):

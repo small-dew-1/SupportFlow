@@ -394,6 +394,19 @@ def _evaluate_confirmation_en(
         return ConfirmationDecision(
             False, "none", "The message contains a negative or delaying expression"
         )
+    # “按原样办理地址修改”中的 change 是业务名词。只放行完整句子且必须指向唯一已展示的同类草稿。
+    scoped = re.fullmatch(
+        r"(?:yes,? )?(?:please )?proceed with the (address change|item change|payment change|"
+        r"cancellation|exchange|return) (?:exactly )?as (?:listed|shown|described|outlined)[.!]?",
+        text, re.I)
+    if scoped:
+        kinds = {"address change": "modify_address", "item change": "modify_items",
+                 "payment change": "modify_payment", "cancellation": "cancel",
+                 "exchange": "exchange", "return": "return"}
+        ok = (len(displayed) == 1 and pending.get("status") == "displayed"
+              and bool(pending.get("op_id")) and displayed[0].get("op_id") == pending["op_id"]
+              and pending.get("kind") == kinds[scoped[1].lower()])
+        return ConfirmationDecision(ok, "single", "Scoped confirmation" if ok else "Operation scope mismatch")
     if _EN_QUESTION_RE.search(text.lower()):
         return ConfirmationDecision(
             False, "none", "The message contains a question, condition, or change request"
@@ -1116,10 +1129,27 @@ class RetailStore:
             connection.execute("INSERT INTO retail_dialogue VALUES (?,?,?) ON CONFLICT(client_user_id,conv_id) DO UPDATE SET payload_json=excluded.payload_json",
                 (client_user_id, conv_id, json.dumps(pairs[-2:], ensure_ascii=False)))
 
+    def verified_receipts(self, owner, conv, goals):
+        """按会话、操作编号、业务类型和规范化参数核验已提交交易。"""
+        with closing(self._connect()) as db:
+            records = {r["op_id"]: r for r in db.execute(
+                "SELECT op_id,kind,args_json FROM action_operations WHERE client_user_id=? AND conv_id=?",
+                (owner, conv))}
+        return {g["op_id"] for g in goals if g["status"] == "executed" and g.get("op_id") in records
+                and g["kind"] == records[g["op_id"]]["kind"]
+                and g["args"] == json.loads(records[g["op_id"]]["args_json"])}
+
     def save_turn_messages(self, client_user_id: str, conv_id: str, turn: int,
-                           rows: List[Dict[str, Any]]) -> None:
+                           rows: List[Dict[str, Any]], plan=None) -> None:
         """整轮写入完整消息（含工具调用与结果）；同一轮重复收口时整体替换，日志只追加。"""
         with self._tx() as connection:
+            # 清单与历史原子保存，迟到的旧轮次不能覆盖新状态。
+            if plan is not None:
+                connection.execute(
+                    "INSERT INTO request_plan VALUES (?,?,?,?,?) ON CONFLICT(client_user_id,conv_id) DO UPDATE SET "
+                    "payload_json=excluded.payload_json, processed_turn=excluded.processed_turn, updated_at=excluded.updated_at "
+                    "WHERE excluded.processed_turn >= request_plan.processed_turn",
+                    (client_user_id, conv_id, json.dumps(plan, ensure_ascii=False), turn, _now()))
             connection.execute("DELETE FROM conversation_log WHERE client_user_id=? AND conv_id=? AND turn=?",
                                (client_user_id, conv_id, int(turn)))
             row = connection.execute("SELECT COALESCE(MAX(seq),0) FROM conversation_log"
@@ -1388,7 +1418,14 @@ class RetailStore:
                 summaries = []
                 for row in connection.execute("SELECT payload FROM orders WHERE user_id=? ORDER BY order_id", (user_id,)):
                     order = json.loads(row["payload"])
-                    summaries.append({key: order[key] for key in ("order_id", "status", "address", "items")})
+                    summary = {key: order[key] for key in ("order_id", "status", "address", "items")}
+                    # 取消状态也可能有历史履约记录。每笔订单独立绑定原支付渠道。
+                    tracking = [n for f in order.get("fulfillments", []) for n in f.get("tracking_id", [])]
+                    if tracking:
+                        summary["tracking_ids"] = tracking
+                    if order.get("payment_history"):
+                        summary["original_payment_method_id"] = order["payment_history"][0].get("payment_method_id")
+                    summaries.append(summary)
         except RetailStoreError as ex:
             return {"success": False, "error": str(ex)}
         return {"success": True, "user": record, "owned_orders": summaries}

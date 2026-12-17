@@ -55,7 +55,7 @@ repeat_candidates 表示同请求两次写入间相同参数的重复读取，�
 
 ## 可选插件
 
-本地回放无需第三方评测依赖。需要插件时在对应 Python 环境安装 requirements-trace.txt。Langfuse 设置 TRACE_LANGFUSE_ENABLED=true，按平台配置 OTEL_EXPORTER_OTLP_ENDPOINT 与 OTEL_EXPORTER_OTLP_HEADERS，使用 OTLP HTTP 批量上报。详见 [Langfuse OTLP](https://langfuse.com/docs/opentelemetry/get-started)。检查接收端与密钥后再开启。
+本地回放无需第三方评测依赖。需要插件时在对应 Python 环境安装 requirements.txt。Langfuse 设置 TRACE_LANGFUSE_ENABLED=true，按平台配置 OTEL_EXPORTER_OTLP_ENDPOINT 与 OTEL_EXPORTER_OTLP_HEADERS，使用 OTLP HTTP 批量上报。详见 [Langfuse OTLP](https://langfuse.com/docs/opentelemetry/get-started)。检查接收端与密钥后再开启。
 
 使用 --deepeval --references refs.json 对包含 expected_sequence 的题增加 DeepEval 工具名评分。强制 --offline 时禁止外部插件。官方业务评分仍以数据库与自然语言断言为准。
 

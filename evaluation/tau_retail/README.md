@@ -81,6 +81,6 @@ $data = Join-Path $env:TAU2_DATA_DIR 'tau2/domains/retail'
 
 ## 网页评测中心
 
-从前端目录执行 `docker compose up -d --build --wait frontend`。默认后端构建目标 evaluation-web 将固定版本的官方数据和独立 Python worker 打入镜像。仅需要轻量服务时可设置 SUPPORTFLOW_BACKEND_TARGET=production；该模式若要启用 Retail 网页评测，需要另外提供 TAU2_DATA_DIR 与 SUPPORTFLOW_TAU_PYTHON。本机 Python 部署时这两个变量分别指向官方 data 目录和安装了固定版本 tau2 的 Python 可执行文件。
+按根目录 README 初始化配置后，在仓库根目录执行 `docker compose up -d --build --wait`。默认后端构建目标 evaluation-web 将固定版本的官方数据和独立 Python worker 打入镜像。仅需要轻量服务时可设置 SUPPORTFLOW_BACKEND_TARGET=production；该模式若要启用 Retail 网页评测，需要另外提供 TAU2_DATA_DIR 与 SUPPORTFLOW_TAU_PYTHON。本机 Python 部署时这两个变量分别指向官方 data 目录和安装了固定版本 tau2 的 Python 可执行文件。
 
 评测中心支持 RAG 的划分、方法与候选数，以及 Retail 的训练题 73、40 题测试、74 题训练或全部 114 题。Retail 使用统一编排入口。启用鉴权的部署须使用管理令牌。运行目录默认在 data/eval/web，日志按运行编号保存；服务重启会终止进行中的网页任务，磁盘报告保留。浏览器按供应商用量和本地填写的模型单价估算人民币费用。

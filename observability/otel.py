@@ -1,4 +1,6 @@
 """可选 Langfuse OTLP 导出，独立 Provider 不改动应用全局追踪器。"""
+import base64
+import os
 import json
 from functools import lru_cache
 
@@ -9,7 +11,16 @@ def provider():
     from opentelemetry.sdk.trace.export import BatchSpanProcessor
     from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
     p = TracerProvider()
-    p.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
+    # 工作台内走 Compose DNS。独立部署仍可使用原有 OTEL_* 配置。
+    public = os.getenv("SUPPORTFLOW_LF_PUBLIC")
+    secret = os.getenv("SUPPORTFLOW_LF_SECRET")
+    if public and secret:
+        token = base64.b64encode(f"{public}:{secret}".encode()).decode("ascii")
+        exporter = OTLPSpanExporter(endpoint="http://web:3000/api/public/otel/v1/traces",
+                                    headers={"Authorization": f"Basic {token}"})
+    else:
+        exporter = OTLPSpanExporter()
+    p.add_span_processor(BatchSpanProcessor(exporter))
     return p
 
 
