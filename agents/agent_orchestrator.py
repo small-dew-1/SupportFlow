@@ -15,6 +15,7 @@
 升级机制：
   - Agent 置信度低于阈值 → 自动升级到更高级 Agent 或转人工
 """
+from observability import tracer
 import asyncio
 import inspect
 import json
@@ -402,32 +403,39 @@ class BaseAgent:
                     call_success = True
                     result_success: Optional[bool] = None
                     error_text = ""
-                    if spec is None:
-                        call_success = False
-                        result: Any = {"success": False, "error": f"工具不在 {self.agent_type.value} Agent 白名单中"}
-                        error_text = result["error"]
-                    else:
-                        try:
-                            self._validate_tool_input(spec, args)
-                            if not spec.retry_safe:
-                                operation = json.dumps([name, args], sort_keys=True, ensure_ascii=True)
-                                if operation in req.unsafe_tool_calls:
-                                    raise ValueError("同一请求不能重复执行相同的副作用工具操作，请先核验结果")
-                                req.unsafe_tool_calls.add(operation)
-                            req.tool_attempts.append({"tool_name": name, "retry_safe": spec.retry_safe, "read_only": spec.read_only})
-                            if not spec.retry_safe and req.before_unsafe_tool is not None:
-                                await req.before_unsafe_tool(name)
-                            result = spec.handler(req, args)
-                            if inspect.isawaitable(result):
-                                result = await result
-                            tools_used.append(name)
-                            if isinstance(result, dict) and "success" in result:
-                                result_success = bool(result.get("success"))
-                        except Exception as ex:
+                    with tracer.span("tool", name, dispatched=False, call_id=tool_use_id,
+                                     read_only=bool(spec and spec.read_only),
+                                     args_hash=tracer.fingerprint(args)) as tool:
+                        if spec is None:
                             call_success = False
-                            logger.warning("Agent 工具 %s 执行失败: %s", name, ex)
-                            error_text = str(ex)
-                            result = {"success": False, "error": error_text}
+                            result: Any = {"success": False, "error": f"工具不在 {self.agent_type.value} Agent 白名单中"}
+                            error_text = result["error"]
+                        else:
+                            try:
+                                tool["schema_valid"] = False
+                                self._validate_tool_input(spec, args)
+                                tool["schema_valid"] = True
+                                if not spec.retry_safe:
+                                    operation = json.dumps([name, args], sort_keys=True, ensure_ascii=True)
+                                    if operation in req.unsafe_tool_calls:
+                                        raise ValueError("同一请求不能重复执行相同的副作用工具操作，请先核验结果")
+                                    req.unsafe_tool_calls.add(operation)
+                                req.tool_attempts.append({"tool_name": name, "retry_safe": spec.retry_safe, "read_only": spec.read_only})
+                                if not spec.retry_safe and req.before_unsafe_tool is not None:
+                                    await req.before_unsafe_tool(name)
+                                tool.update(dispatched=True)
+                                result = spec.handler(req, args)
+                                if inspect.isawaitable(result):
+                                    result = await result
+                                tools_used.append(name)
+                                if isinstance(result, dict) and "success" in result:
+                                    result_success = bool(result.get("success"))
+                            except Exception as ex:
+                                call_success = False
+                                logger.warning("Agent 工具 %s 执行失败: %s", name, ex)
+                                error_text = str(ex)
+                                result = {"success": False, "error": error_text}
+                        tool["success"] = call_success and result_success is not False
                     tool_latency_ms = (time.monotonic() - tool_t0) * 1000
                     if not error_text and isinstance(result, dict):
                         error_text = str(result.get("error", "") or "")
@@ -641,7 +649,42 @@ class BillingAgent(BaseAgent):
         return tools
 
 
-class OrderAgent(BaseAgent):
+class RetailAgent(BaseAgent):
+    """统一零售身份、会话历史和回执，保留各角色的执行权限。"""
+
+    async def _handle_retail(self, req, runtime, *, order_only):
+        if req.read_only and not order_only:
+            return AgentResponse(self.agent_type, "请明确需要办理的退换商品和订单。", False,
+                                 status="partial", error_code="needs_clarification")
+
+        async def mark_write():
+            if req.before_unsafe_tool:
+                await req.before_unsafe_tool("retail_operation")
+            req.unsafe_tool_calls.add("retail_operation")
+
+        # 使用真实用户原话校验确认，规划器的子问题只限定本角色的服务范围。
+        started = time.monotonic()
+        content, calls = await runtime.handle_turn(req.user_text or req.message, req.user_id, req.conv_id,
+            account=req.authenticated_account, before_write=mark_write, task_scope=req.message if req.user_text != req.message else None,
+            expected_operation=req.expected_operation, guard_continuation=True, **({"order_only": True} if order_only else {}))
+        req.retail_operation = next((c["result"] for c in reversed(calls) if c["result"].get("op_id")), None)
+        pending = runtime.store.active_pending(req.user_id, req.conv_id)
+        if len(pending) == 1 and pending[0]["status"] == "displayed":
+            req.returns_waiting = "confirmation"
+            req.expected_operation = pending[0]["op_id"]
+        elif not any(c["result"].get("handoff_id") for c in calls):
+            req.returns_waiting = "details" if runtime.store.bound_user_id(req.user_id, req.conv_id) else "identity"
+        ms = (time.monotonic() - started) * 1000
+        self.stats.success += 1
+        self.stats.total_ms += ms
+        self.stats.record(True, ms, req.request_id)
+        return AgentResponse(self.agent_type, content, True, latency_ms=ms,
+            escalate=any(c["result"].get("handoff_id") for c in calls),
+            tools_used=list(dict.fromkeys(c["name"] for c in calls)),
+            tool_traces=[{"tool_name": c["name"], "success": c["result"].get("success", True)} for c in calls])
+
+
+class OrderAgent(RetailAgent):
     agent_type = AgentType.ORDER
     profile = AgentProfile(
         role="订单客服",
@@ -657,7 +700,22 @@ class OrderAgent(BaseAgent):
     system_prompt = "你是 SupportFlow 订单客服。通过订单工具核对状态，政策咨询查官方知识库。不要编造物流节点或签收时间。"
 
 
-class ReturnsAgent(BaseAgent):
+    async def handle(self, req):
+        if req.retail_runtime is not None and not req.policy_only:
+            return await self._handle_retail(req, req.retail_runtime, order_only=True)
+        if req.retail_required and not req.policy_only:
+            return AgentResponse(self.agent_type, "订单服务尚未配置，请稍后再试。", True,
+                                 status="partial", error_code="retail_unavailable")
+        return await super().handle(req)
+
+    def _available_tools(self, req):
+        tools = super()._available_tools(req)
+        if req.policy_only or req.retail_runtime or req.retail_required:
+            return {k: v for k, v in tools.items() if k == "search_knowledge_base"}
+        return tools
+
+
+class ReturnsAgent(RetailAgent):
     agent_type = AgentType.RETURNS
     profile = AgentProfile(
         role="商品退货客服",
@@ -684,35 +742,7 @@ class ReturnsAgent(BaseAgent):
                                  status="partial", error_code="retail_unavailable")
         if runtime is None or req.policy_only:
             return await super().handle(req)
-        if req.read_only:
-            return AgentResponse(self.agent_type, "请明确需要办理的退换商品和订单。", False,
-                                 status="partial", error_code="needs_clarification")
-
-        async def mark_write():
-            if req.before_unsafe_tool:
-                await req.before_unsafe_tool("retail_operation")
-            req.unsafe_tool_calls.add("retail_operation")
-
-        # 使用真实用户原话校验确认，规划器的子问题只限定本角色的服务范围。
-        started = time.monotonic()
-        content, calls = await runtime.handle_turn(req.user_text or req.message, req.user_id, req.conv_id,
-            account=req.authenticated_account, before_write=mark_write, task_scope=req.message if req.user_text != req.message else None,
-            expected_operation=req.expected_operation, guard_continuation=True)
-        req.retail_operation = next((c["result"] for c in reversed(calls) if c["result"].get("op_id")), None)
-        pending = runtime.store.active_pending(req.user_id, req.conv_id)
-        if len(pending) == 1 and pending[0]["status"] == "displayed":
-            req.returns_waiting = "confirmation"
-            req.expected_operation = pending[0]["op_id"]
-        elif not any(c["result"].get("handoff_id") for c in calls):
-            req.returns_waiting = "details" if runtime.store.bound_user_id(req.user_id, req.conv_id) else "identity"
-        ms = (time.monotonic() - started) * 1000
-        self.stats.success += 1
-        self.stats.total_ms += ms
-        self.stats.record(True, ms, req.request_id)
-        return AgentResponse(self.agent_type, content, True, latency_ms=ms,
-            escalate=any(c["result"].get("handoff_id") for c in calls),
-            tools_used=list(dict.fromkeys(c["name"] for c in calls)),
-            tool_traces=[{"tool_name": c["name"], "success": c["result"].get("success", True)} for c in calls])
+        return await self._handle_retail(req, runtime, order_only=False)
 
     system_prompt = (
         "你是 SupportFlow 退货客服。通用政策问题检索知识库；涉及具体订单资格时调用 check_return_eligibility。"
@@ -960,7 +990,7 @@ class AgentOrchestrator:
         """每轮只规划一次，按依赖执行，最终返回一个用户可见结果。"""
         started = time.monotonic()
         rec = self._intent_recognizer
-        with measure_stage("planning"):
+        with measure_stage("planning"), tracer.span("planner", "planning") as plan_trace:
             if req.intent is not None:
                 task = single_task(req.message, req.intent, req.intent_confidence)
                 decision = PlanningDecision(TaskPlan(tasks=[task]), "provided")
@@ -973,6 +1003,9 @@ class AgentOrchestrator:
             if req.urgency == UrgencyLevel.CRITICAL and not (req.retail_runtime and head.agent == AgentType.RETURNS):
                 head = single_task(req.message, IntentCategory.ESCALATION, 1.0)
                 decision = PlanningDecision(TaskPlan(tasks=[head]), "critical")
+            plan_trace.update(source=decision.source, request_id=req.request_id,
+                              tasks=[dict(id=t.task_id, agent=t.agent.value, intent=t.intent.value,
+                                          confidence=t.confidence) for t in decision.plan.tasks])
             req.intent, req.intent_confidence = head.intent, head.confidence
             req.intent_group = rec._intent_group(head.intent)
             previous = req.conversation_state

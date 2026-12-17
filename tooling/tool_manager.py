@@ -12,6 +12,7 @@
   4. 结果缓存（TTL Cache）—— 相同参数直接返回缓存，减少重复调用。
   5. 降级策略（Fallback）—— 工具不可用时返回有意义的降级结果。
 """
+from observability import tracer
 import asyncio
 import copy
 import hashlib
@@ -177,6 +178,7 @@ class MCPToolManager:
 
     # ── 核心调用 ──────────────────────────────────────────────────────────────
 
+    @tracer.observed("mcp", "call")
     async def call(
         self,
         name: str,
@@ -349,6 +351,7 @@ class MCPToolManager:
     async def search_with_rewrite(self, tool_name, query, top_k=5, context=None):
         return await self._search_pipeline(tool_name, query, top_k, context)
 
+    @tracer.observed("retrieval", "_search_pipeline")
     async def _search_pipeline(
         self,
         tool_name: str,
@@ -436,6 +439,7 @@ class MCPToolManager:
         data, _ = await self._rerank_with_status(query, items, top_k)
         return data
 
+    @tracer.observed("rerank", "_rerank_with_status")
     async def _rerank_with_status(self, query: str, items: List[Any], top_k: int, *, knowledge: bool = False) -> Tuple[List[Any], bool]:
         """
         用 LLM 对召回结果重新打分排序。

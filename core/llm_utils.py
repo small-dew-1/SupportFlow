@@ -1,4 +1,5 @@
 """LLM response helpers shared by Anthropic-compatible providers."""
+from observability import tracer
 from typing import Any, Iterable, List
 from urllib.parse import urlsplit
 import time
@@ -19,13 +20,27 @@ async def create_message(client: Any, *, stage: str = "unspecified", **kwargs: A
         if "thinking" not in kwargs and "thinking" not in extra_body:
             extra_body["thinking"] = {"type": "disabled"}
             kwargs["extra_body"] = extra_body
+    guard = tracer.budget.get()
+    if guard:
+        from evaluation.tau_retail.retail_budget import request_input_upper_tokens
+        reservation = guard.reserve(stage, request_input_upper_tokens(kwargs), kwargs["max_tokens"])
     started, response, status = time.monotonic(), None, "error"
-    try:
-        response = await client.messages.create(**kwargs)
-        status = "success"
-        return response
-    finally:
-        record_llm_call(stage, kwargs.get("model", "unknown"), started, status, response)
+    purpose = stage.split(".", 1)[1] if stage in ("tau.simulator", "tau.judge") else "agent"
+    with tracer.span("llm", stage, model=kwargs.get("model"), purpose=purpose) as attrs:
+        try:
+            response = await client.messages.create(**kwargs)
+            status = "success"
+            return response
+        finally:
+            record_llm_call(stage, kwargs.get("model", "unknown"), started, status, response)
+            if guard:
+                ms = (time.monotonic() - started) * 1000
+                if response is None:
+                    guard.settle_failure(reservation, "provider_error", ms)
+                else:
+                    counts = [attrs.get(k) for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")]
+                    tokens = sum(n or 0 for n in counts) if counts[0] is not None else None
+                    guard.settle_success(reservation, tokens, attrs.get("output_tokens"), ms)
 
 
 def extract_text_content(content: Iterable[Any], separator: str = "\n") -> str:

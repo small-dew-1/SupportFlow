@@ -44,7 +44,7 @@ async def test_retail_api_confirm_and_retry(services, monkeypatch, tmp_path):
     model.messages.create.side_effect = [
         answer("Please provide your email."),
         tool(1, "find_user_id_by_email", {"email": user["email"]}), tool(2, name, args),
-        answer("Return requested."), plan(9, "technical_login", "technical", "登录 401"), answer("请重新登录。")]
+        plan(9, "technical_login", "technical", "登录 401"), answer("请重新登录。")]
     async def chat(message, request):
         response = await http.post("/chat", json=dict(message=message, client_request_id=request,
                                    conv_id="test-retail", user_id="test-client"))
@@ -59,10 +59,12 @@ async def test_retail_api_confirm_and_retry(services, monkeypatch, tmp_path):
     confirmation = "Yes, please proceed."
     receipt = await chat(confirmation, "confirm")
     assert receipt["retail_operation"]["action_status"] == "executed"
+    assert "Return requested" in receipt["response"]
+    assert model.messages.create.await_count == 3
     assert await chat(confirmation, "confirm") == receipt
     tech = await chat("另外，网页登录提示 401", "tech")
     assert tech["primary_agent"] == "technical" and tech["retail_operation"] is None
-    assert model.messages.create.await_count == 6
+    assert model.messages.create.await_count == 5
     assert store.business_snapshot()["orders"][order["order_id"]]["status"] == "return requested"
 
 

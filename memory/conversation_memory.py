@@ -1,4 +1,5 @@
 """Redis working memory and ChromaDB episodic memory and profiles."""
+from observability import tracer
 import hashlib
 import asyncio
 import json
@@ -152,6 +153,7 @@ class MemoryManager:
         raw = await self._redis.get(self.receipt_key(user_id, conv_id, request_id))
         return json.loads(raw) if raw else None
 
+    @tracer.observed("memory", "commit_turn")
     async def commit_turn(self, user_id, conv_id, request_id, message, response, trace=None, *, state=None, archive=True):
         """原子保存一整轮及响应回执；由 conversation 锁保护。"""
         await self._migrate_legacy_keys(user_id, conv_id)
@@ -224,6 +226,7 @@ class MemoryManager:
 
     # ── 读取 ──────────────────────────────────────────────────────────────────
 
+    @tracer.observed("memory", "get_context")
     async def get_context(self, user_id: str, conv_id: str, query: str = "", *, include_episodes=True) -> MemoryContext:
         """
         构建完整的记忆上下文。

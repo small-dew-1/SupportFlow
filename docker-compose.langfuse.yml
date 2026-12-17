@@ -1,0 +1,90 @@
+name: supportflow-observe
+x-env: &common
+  DATABASE_URL: postgresql://postgres:${DB_PASS:?}@postgres:5432/postgres
+  SALT: ${LF_SALT:?}
+  ENCRYPTION_KEY: ${LF_ENCRYPTION:?}
+  TELEMETRY_ENABLED: "false"
+  NEXTAUTH_URL: http://localhost:3300
+  CLICKHOUSE_MIGRATION_URL: clickhouse://clickhouse:9000
+  CLICKHOUSE_URL: http://clickhouse:8123
+  CLICKHOUSE_USER: langfuse
+  CLICKHOUSE_PASSWORD: ${CH_PASS:?}
+  CLICKHOUSE_CLUSTER_ENABLED: "false"
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  REDIS_AUTH: ${REDIS_PASS:?}
+  LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
+  LANGFUSE_S3_EVENT_UPLOAD_REGION: us-east-1
+  LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: langfuse
+  LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: ${S3_PASS:?}
+  LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://minio:9000
+  LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
+  LANGFUSE_S3_EVENT_UPLOAD_PREFIX: events/
+  LANGFUSE_S3_MEDIA_UPLOAD_BUCKET: langfuse
+  LANGFUSE_S3_MEDIA_UPLOAD_REGION: us-east-1
+  LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID: langfuse
+  LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY: ${S3_PASS:?}
+  LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT: http://minio:9000
+  LANGFUSE_S3_MEDIA_UPLOAD_FORCE_PATH_STYLE: "true"
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASS:?}
+    volumes: ["pg:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--requirepass", "${REDIS_PASS:?}"]
+    volumes: ["cache:/data"]
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8-alpine
+    environment:
+      CLICKHOUSE_USER: langfuse
+      CLICKHOUSE_PASSWORD: ${CH_PASS:?}
+    volumes: ["ch:/var/lib/clickhouse"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8123/ping"]
+      interval: 5s
+      retries: 20
+  minio:
+    image: cgr.dev/chainguard/minio@sha256:28f164c066f5ed71e8735361910308da83c38782dd239e9a1218f515063a4f9c
+    entrypoint: sh
+    command: -c 'mkdir -p /data/langfuse && minio server --address ":9000" /data'
+    environment:
+      MINIO_ROOT_USER: langfuse
+      MINIO_ROOT_PASSWORD: ${S3_PASS:?}
+    volumes: ["s3:/data"]
+  web:
+    image: langfuse/langfuse:3
+    ports: ["127.0.0.1:3300:3000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      clickhouse: {condition: service_healthy}
+      minio: {condition: service_started}
+      redis: {condition: service_started}
+    environment:
+      <<: *common
+      NEXTAUTH_SECRET: ${AUTH_SECRET:?}
+      LANGFUSE_INIT_ORG_ID: supportflow-org
+      LANGFUSE_INIT_ORG_NAME: SupportFlow
+      LANGFUSE_INIT_PROJECT_ID: supportflow
+      LANGFUSE_INIT_PROJECT_NAME: Retail
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: ${LF_PUBLIC:?}
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: ${LF_SECRET:?}
+      LANGFUSE_INIT_USER_EMAIL: ${LF_EMAIL:?}
+      LANGFUSE_INIT_USER_NAME: SupportFlow
+      LANGFUSE_INIT_USER_PASSWORD: ${LF_PASSWORD:?}
+  worker:
+    image: langfuse/langfuse-worker:3
+    depends_on: [web]
+    environment: *common
+volumes:
+  pg:
+  ch:
+  s3:
+  cache:
+

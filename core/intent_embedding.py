@@ -1,4 +1,5 @@
 """意图匹配专用免费 BGE-M3 客户端；整次匹配在同一向量空间内完成。"""
+from observability import tracer
 import asyncio
 import hashlib
 import json
@@ -96,9 +97,12 @@ class IntentEmbedding:
         return self.local_templates[fingerprint], query, 'local-ngram'
 
     async def _request(self, client, texts):
-        response = await client.post(self.URL, headers={'Authorization': 'Bearer ' + self.key},
-                                     json={'model': self.MODEL, 'input': texts, 'encoding_format': 'float'})
-        response.raise_for_status()
+        with tracer.span("llm", "embedding", model=self.MODEL, purpose="agent") as attrs:
+            response = await client.post(self.URL, headers={'Authorization': 'Bearer ' + self.key},
+                                         json={'model': self.MODEL, 'input': texts, 'encoding_format': 'float'})
+            response.raise_for_status()
+            usage = response.json().get("usage") or {}
+            attrs.update(input_tokens=usage.get("prompt_tokens"), output_tokens=0)
         rows = response.json().get('data')
         if not isinstance(rows, list) or len(rows) != len(texts):
             raise ValueError('invalid_embedding_count')

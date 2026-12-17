@@ -4,6 +4,7 @@ EchoMind 智能客服系统 — FastAPI 入口
 启动时打印小熊饼干图案。
 所有核心组件在 lifespan 中初始化，通过环境变量配置。
 """
+from observability import tracer
 import asyncio
 import logging
 import os
@@ -313,8 +314,12 @@ async def access_control(request: HTTPRequest, call_next):
     started = time.monotonic()
     if is_chat and _monitor is not None and "requests_total" in _monitor._prom:
         _monitor._prom["requests_total"].inc()
-    with collect_performance() if is_chat else nullcontext():
+    with (tracer.trace("chat") if is_chat else nullcontext()) as root, collect_performance() if is_chat else nullcontext():
         response = await call_next(request)
+        if is_chat:
+            root.update(http_status=response.status_code, success=response.status_code < 400)
+            if root.get("trace_id"):
+                response.headers["X-Trace-Id"] = root["trace_id"]
     if is_chat:
         elapsed = (time.monotonic() - started) * 1000
         response.headers["Server-Timing"] = f"chat;dur={elapsed:.1f}"
@@ -417,6 +422,7 @@ async def chat(req: ChatRequest, http_request: HTTPRequest):
     client_id = req.client_request_id or str(uuid.uuid4())
     conv_id = req.conv_id or str(uuid.uuid5(uuid.NAMESPACE_URL, req.user_id + ":" + client_id))
     started = time.monotonic()
+    tracer.session(req.user_id, conv_id)
     # domain 仅用于兼容显式请求；每条自然语言消息共用会话与规划器。
     if req.domain == "retail" and _retail is None:
         raise HTTPException(503, "零售数据库尚未配置")

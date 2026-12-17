@@ -1,4 +1,5 @@
 """执行经过校验的客服任务图，隔离子任务上下文和业务回执。"""
+from observability import tracer
 import asyncio
 import json
 import logging
@@ -44,6 +45,13 @@ def _stop(task, status, reason, code):
 
 
 async def _run_task(orch, root, previous, task, outcomes, decision, single):
+    with tracer.span("agent", task.agent.value, task_id=task.task_id) as attrs:
+        result = await _run_task_impl(orch, root, previous, task, outcomes, decision, single)
+        attrs.update(outcome=result.status, success=result.status != "failed")
+        return result
+
+
+async def _run_task_impl(orch, root, previous, task, outcomes, decision, single):
     """独立建上下文，只把声明的前置结果交给子 Agent。缺失的事实不能由生成文本补齐。"""
     if task.task_id in decision.clarify:
         return _stop(task, "clarify", f"请补充希望如何处理这个问题：{task.question}", "needs_clarification")

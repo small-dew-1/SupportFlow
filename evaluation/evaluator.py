@@ -717,7 +717,7 @@ DEFAULT_INTENT_CASES: List[IntentTestCase] = [
 DEFAULT_DIALOG_CASES: List[Dict[str, Any]] = [
     {"question": "我的订单 #12345 还没到，已经超时了", "expected_agent": "general",
      "reference_answer": "记录订单号并说明需要查询真实物流系统，不编造物流状态。",
-     "evidence": "当前本地工具无法查询真实订单或物流。"},
+     "evidence": "订单和物流结论需以当前账号可访问的实际查询回执为准。"},
     {"question": "应用登录一直报错 401", "expected_agent": "technical",
      "reference_answer": "解释认证失败，建议核查登录状态、Token 有效期及权限，不索要密码或完整密钥。",
      "evidence": "lookup_error_code 的 401 含义为认证失败；工具不读取服务端日志。"},
@@ -726,7 +726,7 @@ DEFAULT_DIALOG_CASES: List[Dict[str, Any]] = [
      "evidence": "当前账单工具只检查字段和计算差值，无法确认或执行退款。"},
     {"question": "帮我把收货地址改成北京市朝阳区", "expected_agent": "general",
      "reference_answer": "说明需要通过订单系统核验订单及发货状态，不能宣称地址已经修改。",
-     "evidence": "当前没有可修改收货地址的业务工具。"},
+     "evidence": "仅待处理订单支持修改地址，提交需核验身份和用户确认。"},
     {"turns": ["你好，我想退款", "订单号是 #12345", "退款多久能到账？"],
      "reference_answer": "结合已提供的订单号说明退款时效需要根据有效政策及审核状态核验，不承诺退款成功。",
      "evidence": "知识库政策可作为一般说明；实际退款状态必须查询业务系统。"},

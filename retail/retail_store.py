@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+from observability import tracer
 import ast
 import copy
 import hashlib
@@ -1750,6 +1751,8 @@ class RetailStore:
         turn = self.current_turn(client_user_id, conv_id)
         try:
             args = canonical_args(kind, raw_args or {})
+            tracer.annotate(args_hash=tracer.fingerprint(args), turn=turn,
+                            target=tracer.fingerprint(args.get("order_id", "account")))
             with closing(self._connect()) as connection:
                 user_id = self._require_binding(connection, client_user_id, conv_id)
                 if kind == "modify_user_address" and str(raw_args.get("user_id") or user_id) != user_id:
@@ -1834,6 +1837,9 @@ class RetailStore:
             rule = evaluate_confirmation(user_message, current, displayed, language=self.language)
             approved, reason, scope = rule.approved, rule.reason, rule.scope
         args = json.loads(pending["args_json"])
+        # 仅记录确认决定，是否提交成功仍以事务退出后的工具回执为准。
+        with tracer.span("business", "confirmation", approved=approved, op_id=op_id, turn=turn):
+            pass
         if not approved:
             self._record_rejection(client_user_id, conv_id, str(pending["retail_user_id"]),
                                    pending["order_id"], op_id, reason, {"kind": kind, "args": args})

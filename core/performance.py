@@ -52,6 +52,8 @@ def record_llm_call(stage, model, started, status, response=None):
     for field in _token_fields:
         value = usage.get(field) if isinstance(usage, dict) else getattr(usage, field, None)
         row[field] = value if type(value) is int and value >= 0 else None
+    from observability import tracer
+    tracer.annotate(**{key: row[key] for key in _token_fields})
     trace = _current.get()
     if trace is not None:
         trace["llm_calls"].append(row)

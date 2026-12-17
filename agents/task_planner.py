@@ -149,6 +149,13 @@ class TaskPlanner:
         if re.search(r"工单|申诉|投诉|登录|密码|报错|接口|打不开|崩溃|验证码|程序|发票|重复扣款|政策|政策规定|"
                      r"\b(login|log in|password|invoice|charged twice|double charge|complaint|support ticket|policy|error code|crash|bug|source code|python|authentication)\b", message, re.I):
             return None
+        # 身份核验可能分两轮补齐姓名和邮编。仅接回短答，避免吞掉新主题或复合诉求。
+        if ((state or {}).get("returns_waiting") == "identity" and not state.get("returns_ambiguous")
+                and len(message) <= 140 and re.search(
+                    r"核验身份|邮箱|邮编|(?:[\w.+-]+@[\w.-]+\.\w+)|\b(?:e-?mail|zip code|verify me)\b"
+                    r"|(?:^|[,， ]|it['’]s )\d{5}(?:-\d{4})?[.。!！]?\s*$", message, re.I)):
+            return PlanningDecision(TaskPlan(tasks=[single_task(message, IntentCategory.RETAIL_SERVICE, .98)]),
+                                    "continuation")
         retail = re.search(r"退货|退掉|换货|订单|物流|商品(?:规格|价格|库存)|收货地址|"
                            r"\b(ordered|orders?|online store|online shop|catalog|product variants?|shipments?|tracking|exchanges?|returns?|shipping address|default address|"
                            r"gift cards?|item availability|product options|in stock)\b", message, re.I)

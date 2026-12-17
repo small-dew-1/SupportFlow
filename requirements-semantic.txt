@@ -1,0 +1,6 @@
+# 独立 Python 3.12 环境，避免污染业务及 τ² 依赖。
+deepeval==4.3.7
+anthropic==0.40.0
+python-dotenv>=1,<2
+httpx>=0.28,<1
+
