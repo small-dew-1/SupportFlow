@@ -40,6 +40,7 @@ logs/
 # OS
 .DS_Store
 Thumbs.db
+AGENTS.md
 
 # Docker 构建产物
 build-image*.sh
